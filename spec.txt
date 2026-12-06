@@ -1773,7 +1773,6 @@ those are also handled correctly:
 This makes me &#x1F602;.
 
 This makes me :joy:.
-```
 .
 <p>This makes me &#x1F602;.</p>
 <p>This makes me &#x1F602;.</p>
@@ -2116,7 +2115,6 @@ Here [is lorem]{id: lorem}.
 This is ipsum{#ipsum}.
 .
 <p>Here <span id="lorem">is lorem</span>.</p>
-
 <p>This is <span id="ipsum">ipsum</span>.</p>
 ````````````````````````````````
 
@@ -11169,9 +11167,9 @@ after
 .
 <p>before</p>
 <ol start="3" type="a">
-<li>three</li>
+<li>foo</li>
 <li>bar</li>
-<li>one</li>
+<li>baz</li>
 </ol>
 <p>after</p>
 ````````````````````````````````
@@ -11262,8 +11260,8 @@ term 2
   <dt>term 1</dt>
   <dd>definition 1</dd>
 
-  <dt>term 1</dt>
-  <dd>definition 1</dd>
+  <dt>term 2</dt>
+  <dd>definition 2</dd>
 </dl>
 ````````````````````````````````
 
@@ -15826,7 +15824,7 @@ The [quick sly fox]{#quick_sly} jumped over the lazy dogs.
 <p>This link to <a href="#markua">Markua</a> is before the id definition.</p>
 <p>The word <span id="markua">Markua</span> has an id of <code>markua</code>.</p>
 <p>This link to <a href="#markua">Markua</a> is after the id definition.</p>
-<p>Leanpub is based in <strong id="victoria">Victoria, BC, Canada</strong>.
+<p>Leanpub is based in <strong id="victoria">Victoria, BC, Canada</strong>.</p>
 <p>The <span id="quick_sly">quick sly fox</span> jumped over the lazy dogs.</p>
 ````````````````````````````````
 

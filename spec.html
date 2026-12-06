@@ -114,7 +114,7 @@ $(document).ready(function() {
 </head>
 <body>
 <h1 class="title">Markua Spec</h1>
-<div class="version">Version 0.31.51 (2026-08-12)</div>
+<div class="version">Version 0.31.53 (2026-12-06)</div>
 <div class="authors">
     <span class="author"><em>This formal specification of Markua was developed at <a href="https://leanpub.com">Leanpub</a>, is written by Peter Armstrong, is based on the CommonMark Spec (version 0.31.2) by John MacFarlane, and is licensed under the Creative Commons license CC-BY-SA 4.0.</em><br/><br/><hr/><br/>NOTE: If you are a Leanpub author, there are two different versions of Markua used on Leanpub. <strong>The default version of Markua for books on Leanpub is Markua 0.30, which is documented in this specification, and which is currently in beta on Leanpub.</strong> The default version of Markua for courses on Leanpub is still Markua 0.10, which is documented in <a href="https://leanpub.com/markua/read">The Markua Manual</a>. (You can still use Markua 0.10 and Leanpub Flavoured Markdown for books on Leanpub, of course.)<br/><br/><hr/><br/></span>
 </div>
@@ -173,9 +173,10 @@ $(document).ready(function() {
 <li><a href="#how-headers-define-document-structure-m-"><span class="number">3.1</span>How headers define document structure (M)</a></li>
 <li><a href="#attribute-lists-m-"><span class="number">3.2</span>Attribute lists (M)</a></li>
 <li><a href="#directives-m-"><span class="number">3.3</span>Directives (M)</a></li>
-<li><a href="#the-lang-document-setting-lang-attribute-and-lang-directives-m-"><span class="number">3.4</span>The lang document setting, lang attribute and lang directives (M)</a></li>
-<li><a href="#paragraph-continuations-m-"><span class="number">3.5</span>Paragraph continuations (M)</a></li>
-<li><a href="#concatenating-manuscript-files-inserts-blank-lines-between-them-m-"><span class="number">3.6</span>Concatenating manuscript files inserts blank lines between them (M)</a></li>
+<li><a href="#the-default-lang-setting-lang-attribute-and-default-toggle-m-"><span class="number">3.4</span>The default-lang setting, lang attribute and default toggle (M)</a></li>
+<li><a href="#audio-narration-pauses-delivery-direction-and-voices-m-"><span class="number">3.5</span>Audio narration: pauses, delivery direction and voices (M)</a></li>
+<li><a href="#paragraph-continuations-m-"><span class="number">3.6</span>Paragraph continuations (M)</a></li>
+<li><a href="#concatenating-manuscript-files-inserts-blank-lines-between-them-m-"><span class="number">3.7</span>Concatenating manuscript files inserts blank lines between them (M)</a></li>
 </ul>
 </li>
 <li><a href="#document-settings-m-"><span class="number">4</span>Document settings (M)</a>
@@ -762,8 +763,9 @@ this, the blurb also gets the ability to be centered by adding a
 <code>{class: center}</code> attribute.</li>
 <li>LFM had <code>{rtl}</code> and <code>{ltr}</code> directives. These are not supported in Markua,
 and neither is a <code>{dir}</code> attribute in general: any given language is either a
-left-to-right or a right-to-left language, so specifying the language with
-the <code>lang</code> document setting and the <code>{lang: ___}</code> directive is sufficient.</li>
+left-to-right or a right-to-left language, so the <code>default-lang</code> document
+setting, the <code>{default lang: ___}</code> toggle and the <code>lang</code> attribute are
+sufficient.</li>
 <li>LFM used Sample.txt to define the sample content. Markua moves the definition
 of what constitutes sample content into a <code>{sample: true}</code> attribute on
 parts, chapters and sections. So, in Markua, inclusion in the sample is at
@@ -2411,8 +2413,10 @@ element.</li>
 <li>Immediately after a span element (e.g. a word, italicized phrase, etc.) in
 normal paragraphs and in similarly-simple contexts, with <strong>no spaces</strong>
 separating it from the span element.</li>
-<li>On a line by itself, with one blank line above and below it. In this format,
-the attribute list contains <a href="#directives">directives</a>.</li>
+<li>On a line by itself, with a blank line above and below it. At the start
+of the document, this is the document settings block. Anywhere else, an
+attribute list may only appear on a line by itself as the argument of a
+<a href="#directives-m-">directive</a>, following the directive’s bare keyword.</li>
 </ol>
 <p>One common use of attributes is to add <code>id</code> attributes to headings:</p>
 <div class="example" id="example-47">
@@ -2499,6 +2503,10 @@ foo
 hyphens (<code>-</code>) and underscores (<code>_</code>). Uppercase letters are not permitted in
 attribute keys: a Markua Processor must treat uppercase letters in attribute
 keys as an error.</p>
+<p>(A note on taste rather than a rule: naming an attribute <code>default</code>, or
+<code>default-something</code>, is legal but unwise — those names collide in the
+reader’s mind with the <code>default</code> directive and the <code>default-*</code> document
+settings, discussed in the <a href="#directives-m-">directives</a> section.)</p>
 <p>If a key is duplicated in an attribute list, the first key value is used and
 subsequent ones are ignored. A Markua Processor should add a warning in its
 list of warnings, which are <em>not</em> output in the output itself.</p>
@@ -2736,8 +2744,10 @@ Markua Processor should function as though there is a whitelist of attributes
 which it permits for each element, and filter everything else.</p>
 <p>Because of this, Markua attribute lists can contain any number of extension
 attributes. An extension attribute is an attribute which is not defined in the
-Markua specification. This is true whether the attributes are inserted in an
-attribute list attached to a span, block or even in free-floating directives.</p>
+Markua specification. This applies to attribute lists which are attached to a
+span or a block. It deliberately does not apply to directives: an unrecognized
+directive keyword produces a warning, and is never silently filtered, as
+discussed in the <a href="#directives-m-">directives</a> section.</p>
 <p>Because of the fact that all unrecognized attributes are filtered, it is
 possible for a Markua Processor to add extension attributes that only it
 understands. This encourages competition in the Markua ecosystem, while ensuring
@@ -2758,29 +2768,120 @@ version of Markua without needing to specify anything special.</p>
 <h2 id="directives-m-" class="definition">
 <span class="number">3.3</span>Directives (M)
 </h2>
-<p>Directives are switches which affect the behavior of a Markua Processor.</p>
-<p>The syntax for directives is <code>{simple}</code>. A directive is surrounded in curly
-braces, and should have a blank line above and below it.</p>
-<p>Directives do not have a value. Instead, their presence is all that is
-required. Here’s the syntax for an imaginary directive <code>foo</code>:</p>
+<p>Directives are instructions to a Markua Processor. A directive sits on a
+line by itself, with a blank line above and below it. An attribute list
+which is attached to a span or a block configures that span or block; a
+directive is attached to nothing, so it speaks to the document itself.</p>
+<p>A directive is a bare keyword followed by an optional argument. The argument
+is either a bare value or an attribute list. This gives a directive one of
+four shapes:</p>
+<pre><code>{pagebreak}
+
+{pause short}
+
+{default lang: jpn}
+
+{default lang: jpn, audio-voice: kenji}
+</code></pre>
+<p>The leading bare keyword is what distinguishes a directive from an attribute
+list: an attribute list consists exclusively of comma-separated <code>key: value</code>
+pairs, so its first token always carries a colon, while a directive always
+begins with a keyword which does not. A Markua Processor can therefore
+classify any curly-brace line by its first token, whatever the whitespace
+around it. The blank lines are still required — they are what good
+formatting looks like, and a Markua Processor should warn when they are
+missing — but a formatting mistake never changes what a line means.</p>
+<p>When the argument is an attribute list, it is an ordinary one: pairs are
+separated by commas, and values may be unquoted, double-quoted or
+single-quoted, following the attribute list rules. The commas matter here
+for the same reason they matter in any attribute list: an unquoted value may
+contain spaces, so the comma is what ends it.</p>
+<p>There are two kinds of directive. They share these shapes; they differ in
+what they do, and in how long it lasts.</p>
+<p>The first kind is an <strong>action</strong>, which happens once, at the point where the
+directive appears. <code>{pagebreak}</code> is an action with no argument;
+<code>{pause short}</code> is an action whose argument is a bare value.</p>
+<p>The second kind is a <strong>toggle</strong>, which changes one or more defaults from
+that point forward. There is exactly one toggle keyword: <code>default</code>. Its
+argument is an attribute list, and each <code>key: value</code> pair in it restates the
+document setting named <code>default-</code> followed by the key, from that point until
+the next restatement of that same setting:</p>
+<pre><code>{default lang: jpn}
+
+Any amount of content, all defaulting to Japanese — whole chapters,
+if the author wishes.
+
+{default lang: eng}
+</code></pre>
+<p>The pair inside the toggle is the same pair the author would attach to a
+single block or span: <code>{lang: jpn}</code> immediately above a paragraph makes that
+one paragraph Japanese, and <code>{default lang: jpn}</code> on a line of its own makes
+Japanese the default from there on.</p>
+<p>Any document setting whose name begins with <code>default-</code> may be restated this
+way, and several may be restated at once when the changes are one logical
+event — a scene switch to a Japanese section read by a Japanese voice is one
+moment, not two:</p>
+<pre><code>{default lang: jpn, audio-voice: kenji}
+</code></pre>
+<p>A multi-pair toggle behaves exactly like the corresponding single-pair
+toggles in sequence: each pair restates its own setting, and each setting
+later reverts independently, at its own next restatement. Document settings
+are discussed <a href="#document-settings-m-">here</a>.</p>
+<h3 id="directives-and-mistakes" class="definition">
+<span class="number">3.3.1</span>Directives and mistakes
+</h3>
+<p>Because a directive begins with a bare keyword and an attribute list does
+not, every likely mistake has exactly one plausible reading, and a Markua
+Processor can flag it:</p>
+<ul>
+<li>
+<p>A directive with an unrecognized keyword — a typo like <code>{pauze short}</code> —
+must produce a warning. A directive is never silently ignored. (Contrast
+this with unrecognized attributes in attached attribute lists, which are
+silently filtered, as discussed in the section on extension attributes.)</p>
+</li>
+<li>
+<p>Within a <code>default</code> toggle, a pair whose key does not correspond to a
+<code>default-*</code> document setting produces a warning for that pair, and the
+remaining pairs still apply. A duplicated key follows the attribute list
+rule: the first value wins, with a warning. A bare <code>{default}</code> with no
+argument is an error.</p>
+</li>
+<li>
+<p>A directive jammed up against its surrounding content is not a valid
+attribute list (its first token has no colon), so it is still parsed as a
+directive, albeit a poorly-formatted one, and is worth a warning:</p>
 <pre><code>some content
-
-{foo}
-
+{pagebreak}
 some content
 </code></pre>
-<p>To be clear: a directive does <strong>NOT</strong> contain <code>{key: value}</code> pairs. That is an
-attribute list, not a directive.</p>
-<p>The absence of key-value pairs is what makes a directive a directive. It is a
-keyword by itself, enclosed in curly braces on a line by itself. So, the
-following is also a directive, albeit a poorly-formatted one:</p>
-<pre><code>some content
-{foo}
-some content
-</code></pre>
+</li>
+<li>
+<p>An attribute list on a line by itself, with blank lines above and below it
+— such as <code>{lang: jpn}</code> accidentally separated from its block by a blank
+line — is an error: it is not a valid directive (no leading keyword), and
+it is attached to nothing. A Markua Processor should warn, suggesting the
+author either attach it to the block below or write the <code>default</code> toggle
+they may have intended. The one exception is the document settings block
+at the start of the document, which is exactly such a list, in that one
+position.</p>
+</li>
+</ul>
+<p>To keep the two vocabularies legible, this specification does not reuse
+directive keywords as attribute keys: there is no <code>pause</code> attribute, and no
+attribute is named <code>default</code>. This is a design practice, not a grammar rule
+— the leading bareword does the classifying on its own — but an author who
+names an extension attribute <code>default</code> or <code>default-something</code> is choosing
+confusion for no gain.</p>
+<p>Since <code>lang</code> is an attribute key, note what this design avoids: if
+<code>{lang: jpn}</code> itself were the toggle, a missing or an extra blank line would
+silently turn “this paragraph is in Japanese” into “the rest of the book is
+in Japanese” — and no warning would ever be possible, since both readings
+would be valid. With the toggle spelled <code>{default lang: jpn}</code>, the two
+constructs cannot be mistaken for one another.</p>
 <p>The specific directives are discussed next.</p>
 <h3 id="the-pagebreak-directive" class="definition">
-<span class="number">3.3.1</span>The pagebreak directive
+<span class="number">3.3.2</span>The pagebreak directive
 </h3>
 <p>Although authors are encouraged to not think about page breaks, this directive
 is a nod to reality: sometimes an author will really, really want to insert a
@@ -2795,7 +2896,7 @@ foo bar baz
 <p>Again, the use of this directive is discouraged. Authors should spend their
 time writing, not formatting.</p>
 <h3 id="the-mainmatter-and-backmatter-directives" class="definition">
-<span class="number">3.3.2</span>The mainmatter and backmatter directives
+<span class="number">3.3.3</span>The mainmatter and backmatter directives
 </h3>
 <p>Most published books have three types of material in them: the front matter,
 the text (or “main matter”) and the back matter. (Yes, this applies to courses
@@ -2857,7 +2958,7 @@ appendix, and feel the need for different numbering, will they need to discover
 the section directives. Then, they can add them to their Markua document as
 appropriate.</p>
 <h3 id="the-insertion-directives-dedication-toc-etc-" class="definition">
-<span class="number">3.3.3</span>The insertion directives (dedication, toc, etc.)
+<span class="number">3.3.4</span>The insertion directives (dedication, toc, etc.)
 </h3>
 <p>With a book or course, certain types of content gets created by the Markua
 Processor, or in metadata provided by the author. This content then needs to be
@@ -2945,15 +3046,24 @@ regardless of the presence or position of the <code>quiz-answers</code> directiv
 <p>For example, in Leanpub’s online courses, the quiz answers are only provided
 when quizzes are completed and automatically marked, and are never output in the
 material book for the course.</p>
-<h3 id="the-lang-directives" class="definition">
-<span class="number">3.3.4</span>The lang-* directives
+<h3 id="the-default-toggle-and-language" class="definition">
+<span class="number">3.3.5</span>The default toggle and language
 </h3>
-<p>There is one more set of directives, the <code>lang-*</code> directives. These all start
-with <code>lang-</code>.</p>
-<p>The <code>lang-*</code> directives are important enough that they are discussed in the
-next section, which also discusses the <code>lang</code> attributie and document setting.</p>
+<p>The most common use of the <code>default</code> toggle is switching the document’s
+default language with <code>{default lang: jpn}</code>.</p>
+<p>This is important enough that it is discussed in the next section, which also
+discusses the <code>lang</code> attribute and the <code>default-lang</code> document setting.</p>
+<h3 id="the-audio-narration-directives" class="definition">
+<span class="number">3.3.6</span>The audio narration directives
+</h3>
+<p>There is one more directive which exists specifically for audiobook
+narration: the <code>pause</code> action. Audio narration also leans on the <code>default</code>
+toggle, to switch the default voice mid-document.</p>
+<p>These are important enough that they are discussed in their own section on
+audio narration below, which also discusses the <code>audio</code>, <code>audio-emphasis</code> and
+<code>audio-voice</code> attributes and the audio document settings.</p>
 <h3 id="the-hanging-indent-directives" class="definition">
-<span class="number">3.3.5</span>The hanging indent directives
+<span class="number">3.3.7</span>The hanging indent directives
 </h3>
 <p>Scholarly works sometimes need bibliographical entries to be formatted with
 hanging indents. So, this is part of the Markua spec. It makes sense for this
@@ -2988,8 +3098,8 @@ This is a normal paragraph again.
 
 This is a normal paragraph.
 </code></pre>
-<h2 id="the-lang-document-setting-lang-attribute-and-lang-directives-m-" class="definition">
-<span class="number">3.4</span>The lang document setting, lang attribute and lang directives (M)
+<h2 id="the-default-lang-setting-lang-attribute-and-default-toggle-m-" class="definition">
+<span class="number">3.4</span>The default-lang setting, lang attribute and default toggle (M)
 </h2>
 <p>When generating books, knowing the language being used is very important.
 This enables a Markua Processor to do two things:</p>
@@ -3010,13 +3120,12 @@ themes reusable, so that they can use one theme for all their books.</p>
 <p>Anyway, there are three ways for an author to indicate what language is being
 used at any given time:</p>
 <ol>
-<li>The <code>lang</code> <strong>document setting</strong>, which sets the default language.</li>
+<li>The <code>default-lang</code> <strong>document setting</strong>, which sets the default language.</li>
 <li>The <code>lang</code> <strong>attribute</strong>, which temporarily overrides the default language
 for a particular span or block.</li>
-<li>The <code>lang-*</code> <strong>directives</strong>, which set a new default language. This will be
-the default language until another <code>lang-*</code> directive is encountered.
-(There is no directive called <code>lang-*</code> itself; what this refers to is a
-family of directives like lang-eng, lang-jpn, lang-zh-Hant, etc.)</li>
+<li>The <code>default</code> <strong>toggle</strong> — <code>{default lang: jpn}</code> — which restates the
+<code>default-lang</code> document setting mid-document. The new default language
+applies from that point until the next restatement.</li>
 </ol>
 <p>In all three cases, the value being set is the language code of the
 language that the Markua document is written in. This language code is found in
@@ -3027,19 +3136,20 @@ language that the Markua document is written in. This language code is found in
 </ol>
 <p>Since English is the default language of a Markua document, all Markua
 Processors must support the <code>eng</code> value. Support for all other language codes
-(or <code>lang-*</code> directives) is optional. If the language code given as the value
-of a <code>lang-*</code> directive is not supported or is unrecognized, it must be
-interpreted as <code>eng</code> and switch the font accordingly and switch the direction
-to left-to-right.</p>
+is optional. If the language code given as the value of <code>default-lang</code> or
+<code>lang</code> is not supported or is unrecognized, it must be interpreted as <code>eng</code>
+and switch the font accordingly and switch the direction to left-to-right.</p>
 <h3 id="the-document-setting" class="definition">
-<span class="number">3.4.1</span>The <code>lang</code> document setting
+<span class="number">3.4.1</span>The <code>default-lang</code> document setting
 </h3>
-<p>A Markua document has a global <code>lang</code> document setting, which sets the default
-language. All document settings have default values; the default value of the
-<code>lang</code> document setting is <code>eng</code>.</p>
+<p>A Markua document has a global <code>default-lang</code> document setting, which sets
+the default language. All document settings have default values; the default
+value of the <code>default-lang</code> document setting is <code>eng</code>.</p>
+<p>(In earlier versions of Markua this setting was named <code>lang</code>; a Markua
+Processor should accept <code>lang</code> as an alias for <code>default-lang</code>.)</p>
 <p>Document settings are discussed <a href="#document-settings-m-">here</a>.</p>
-<p>For a example of the <code>lang</code> document setting in action, see the section “A
-detailed example” below.</p>
+<p>For an example of the <code>default-lang</code> document setting in action, see the
+section “A detailed example” below.</p>
 <h3 id="the-attribute" class="definition">
 <span class="number">3.4.2</span>The <code>lang</code> attribute
 </h3>
@@ -3064,63 +3174,63 @@ This is some paragraph text which still defaults to English.
 two paragraphs and one span had their language set to Japanese.</p>
 <p>Having to specify the <code>lang</code> attribute list on every single paragraph which did
 not use the default language would get annoying very quickly! This is why the
-<code>lang-*</code> directives exist.</p>
-<h3 id="the-directives" class="definition">
-<span class="number">3.4.3</span>The <code>lang-*</code> directives
+<code>default</code> toggle exists.</p>
+<h3 id="toggling-the-default-language" class="definition">
+<span class="number">3.4.3</span>Toggling the default language
 </h3>
-<p><strong>NOTE FOR LEANPUB AUTHORS: The <code>lang-*</code> directives are not yet supported on
-Leanpub. We will add support for them sometime in Q1 2024, and remove this
-note (TODO) when this is done.</strong></p>
-<p>The <code>lang-*</code> directives set a new default language. This will be the default
-language until another <code>lang-*</code> directive is encountered.</p>
-<p>This example shows how to use the <code>lang-*</code> directives to temporarily switch the
+<p><strong>NOTE FOR LEANPUB AUTHORS: The <code>default</code> toggle is not yet supported on
+Leanpub. We will remove this note (TODO) when support ships.</strong></p>
+<p>The <code>default</code> toggle restates the <code>default-lang</code> document setting:
+<code>{default lang: jpn}</code> sets a new default language, which applies until the
+next restatement.</p>
+<p>This example shows how to use the <code>default</code> toggle to temporarily switch the
 default language of a Markua document:</p>
 <pre><code>Here is some English text.
 
 The Markua Processor knows it is in English since there is no document settings
-block, so the default document setting for `lang` is `eng`.
+block, so the default document setting for `default-lang` is `eng`.
 
-{lang-jpn}
+{default lang: jpn}
 
 古池や蛙飛び込む水の音
 
 春過ぎて夏来にけらし白妙の衣干すてふ天の香具山
 
-{lang-eng}
+{default lang: eng}
 
 Here is some more English text.
 </code></pre>
-<p>For another example of the <code>lang-*</code> directives, see the section “A detailed
+<p>For another example of the <code>default</code> toggle, see the section “A detailed
 example” below.</p>
 <h3 id="a-detailed-example" class="definition">
 <span class="number">3.4.4</span>A detailed example
 </h3>
-<p>The following example shows a number of uses of the <code>lang</code> document setting,
-the <code>lang</code> attribute, and the <code>lang-*</code> directives.</p>
+<p>The following example shows a number of uses of the <code>default-lang</code> document
+setting, the <code>lang</code> attribute, and the <code>default</code> toggle.</p>
 <pre><code>{
-  lang: eng
+  default-lang: eng
 }
 
 # Chapter One
 
 Note that there was a document settings block at the beginning of this Markua
 document. It set the default language to `eng`. Since that is the default of
-the `lang` document setting, that was redundant.
+the `default-lang` document setting, that was redundant.
 
-This is still in English. Now we will use the `lang-jpn` directive to switch
+This is still in English. Now we will use the `default` toggle to switch
 the default language to Japanese, so that we can output some Haiku
 by 松尾芭蕉{lang: jpn} (Matsuo Bashō). (Note that this was a use of the `lang`
 attribute on a span).
 
-{lang-jpn}
+{default lang: jpn}
 
 古池や蛙飛び込む水の音
 
 春過ぎて夏来にけらし白妙の衣干すてふ天の香具山
 
-{lang-eng}
+{default lang: eng}
 
-Now we are back in English, since we used the `lang-eng` directive again to
+Now we are back in English, since we used the `default` toggle again to
 switch the default back to English.
 
 Directives are the correct way to switch the default language for an extended
@@ -3131,31 +3241,278 @@ span; here's how to use it on a block:
 {lang: jpn}
 夏草や兵どもが夢の跡
 
-Now we are still in English, since the above was a `lang` attribute, not a
-`lang-*` directive.
+Now we are still in English, since the above was a `lang` attribute attached
+to the block below it, not a free-floating `default` toggle.
 
-Finally, we'll use the `lang-*` directives again, to switch to Traditional
+Finally, we'll use the `default` toggle again, to switch to Traditional
 Chinese and then to Arabic for some more poetry.
 
-{lang-zh-Hant}
+{default lang: zh-Hant}
 
 花間一壺酒，獨酌無相親。
 舉杯邀明月，對影成三人。
 
-{lang-ara}
+{default lang: ara}
 
 أَلا كُلُّ شَيْءٍ ما خَلا اللهَ باطِلُ
 وَكُلُّ نَعِيمٍ لا مَحالَةَ زائِلُ
 
-{lang-eng}
+{default lang: eng}
 
 And with those poems by 李白{lang: zh-Hant} (Li Bai) and
 by الْمُتَنَبِّي {lang: ara} (Al-Mutanabbi), we can get back to the spec!
 </code></pre>
 <p>Implementors of Markua Processers should strongly consider using this example
 as a test case!</p>
+<h2 id="audio-narration-pauses-delivery-direction-and-voices-m-" class="definition">
+<span class="number">3.5</span>Audio narration: pauses, delivery direction and voices (M)
+</h2>
+<p>Audiobooks are becoming a normal output format for books, alongside PDF, EPUB
+and the web. When a book is narrated — whether by a human reading the
+manuscript or by a Markua Processor generating narration — the manuscript
+itself is the natural home for narration intent: where to pause, how a line
+should be delivered, and who is speaking. Keeping this in the Markua document
+means it is versioned with the text, portable between platforms, and visible
+in diffs like any other prose change.</p>
+<p>All of the constructs in this section share one rule: <strong>they have no visible
+effect on non-audio output</strong>. A span with an <code>audio</code>, <code>audio-emphasis</code> or
+<code>audio-voice</code> attribute renders as its plain text; the <code>pause</code> directive and
+the <code>default</code> toggles produce nothing at all. A book with narration
+markup and the same book without it must look identical in print, EPUB and web
+output.</p>
+<p><strong>NOTE FOR LEANPUB AUTHORS: The audio narration constructs in this section are
+a proposed addition to Markua and are not yet supported on Leanpub. This note
+(TODO) will be removed when support ships.</strong></p>
+<h3 id="the-directive" class="definition">
+<span class="number">3.5.1</span>The <code>pause</code> directive
+</h3>
+<p>The <code>pause</code> directive inserts a pause into the narration at the point where
+it appears. Like <code>{pagebreak}</code>, it is an action: it has an effect once, at
+that point, and nothing persists afterward. Like all directives, it must be
+on a line by itself, with blank lines above and below it.</p>
+<p>Its argument is a bare value:</p>
+<ul>
+<li><code>{pause}</code> — a standard beat. Default duration 1.5 seconds.</li>
+<li><code>{pause short}</code> — a breath. Default duration 0.5 seconds.</li>
+<li><code>{pause long}</code> — a scene-change silence. Default duration 3 seconds.</li>
+<li><code>{pause 2s}</code> — an explicit duration, in seconds. The <code>s</code> suffix is
+optional.</li>
+</ul>
+<pre><code>The detective closed the file.
+
+{pause long}
+
+Three weeks later, the phone rang.
+</code></pre>
+<p>The durations of the three named pauses are controlled by the audio document
+settings, discussed below: <code>audio-pause</code> for <code>{pause}</code>, <code>audio-pause-short</code>
+for <code>{pause short}</code> and <code>audio-pause-long</code> for <code>{pause long}</code>. In non-audio
+output, the directive produces nothing — not even vertical space.</p>
+<p>The three named lengths are not arbitrary: a pause, a short pause and a long
+pause are the distinctions narration engines themselves draw (they are three
+of the documented tags of the model Leanpub’s implementation targets), and
+they are the distinctions an author actually reaches for when reading their
+own prose aloud.</p>
+<h3 id="the-attribute" class="definition">
+<span class="number">3.5.2</span>The <code>audio</code> attribute
+</h3>
+<p>An <code>audio</code> attribute can be applied to a span or block to direct how its text
+should be delivered. Its value is one or more comma-separated delivery
+directions:</p>
+<pre><code>[Well. That went brilliantly.]{audio: &quot;sarcastic, drawn out&quot;}
+
+She left without a word. [Typical.]{audio: sighs}
+
+{audio: quietly}
+This entire paragraph is read quietly, and the next paragraph returns to
+the default delivery on its own.
+</code></pre>
+<p>A direction may name an emotion (<code>sarcastic</code>, <code>curious</code>, <code>excited</code>, <code>annoyed</code>),
+a manner of delivery (<code>whispers</code>, <code>shouts</code>, <code>quietly</code>, <code>slowly</code>, <code>drawn out</code>),
+or a non-verbal sound the narrator makes at that point (<code>sighs</code>, <code>laughs</code>,
+<code>exhales</code>). Two directions may be combined with a comma, conventionally the
+emotion followed by the delivery, as in <code>{audio: &quot;angry, quietly&quot;}</code>.</p>
+<p>The vocabulary is deliberately open rather than a closed list in this
+specification: narration engines differ in what they can express, and they are
+improving quickly. A Markua Processor maps the directions it recognizes onto
+its narration engine and ignores the rest. The directions used as examples
+throughout this section are drawn from the documented tag vocabulary of the
+narration model Leanpub’s implementation targets (ElevenLabs’ v3), so they are
+a portable starting point rather than an exhaustive one.</p>
+<p>In non-audio output the span renders as its plain text and the attribute has no
+visible effect.</p>
+<h3 id="emphasis-is-narration-markup" class="definition">
+<span class="number">3.5.3</span>Emphasis is narration markup
+</h3>
+<p>Markua’s existing emphasis already carries narration intent, and no new syntax
+is needed for it: when narrating, em (italic) and underlined text should be
+read with mild spoken stress and strong (bold) text with strong spoken stress,
+exactly as a human narrator treats emphasized text.</p>
+<p>Whether this happens is controlled by the <code>default-audio-emphasis</code> document
+setting, which has two values:</p>
+<ul>
+<li><code>all</code> (the default) — strong, em and underlined text is given spoken
+stress, as described above.</li>
+<li><code>none</code> — emphasis markup has no effect on the narration: the text is read
+exactly as it would be if the markup were not there. Note that <code>none</code> is
+not a delivery direction — it does not ask for a subdued or monotone
+reading; it simply leaves the delivery unchanged.</li>
+</ul>
+<p>Like any <code>default-*</code> document setting, <code>default-audio-emphasis</code> can also be
+restated mid-document with the <code>default</code> toggle —
+<code>{default audio-emphasis: none}</code> — changing the default from that point
+forward.</p>
+<p>The document setting can be overridden for a particular span or block with
+the <code>audio-emphasis</code> attribute, which takes the same two values. Since an
+attribute applies only to its own span or block, the override reverts on its
+own afterward; there is no third value meaning “back to the document
+default”, because omitting the attribute already means exactly that.</p>
+<p>The override works in both directions. With the default setting of <code>all</code>, an
+author who wants one emphasized-looking span read as ordinary prose writes:</p>
+<pre><code>Consult the index of [**Markua: The Book**]{audio-emphasis: none}.
+</code></pre>
+<p>And with the setting turned off document-wide, one span can turn it back on:</p>
+<pre><code>{
+  default-audio-emphasis: none
+}
+
+Emphasis in this document is not narrated — except that you must
+[*never*]{audio-emphasis: all} feed a Markua Processor after midnight.
+</code></pre>
+<h3 id="voices" class="definition">
+<span class="number">3.5.4</span>Voices
+</h3>
+<p>Books with dialogue, interviews or multiple narrators need more than one
+voice. Voices in Markua are <strong>named</strong>: the author picks a name for each voice
+(<code>james</code>, <code>sarah</code>, <code>interviewer</code>), and two names are reserved:</p>
+<ul>
+<li><code>narrator</code> — the voice used as the primary narrator of the book. This is
+the default voice.</li>
+<li><code>author</code> — the voice used as the author voice of the book. This name is
+reserved separately so that a book can cast a stock voice as its narrator
+while the author speaks as themselves: a female stock narrator with the
+author’s own male voice for author asides, say, or any other combination —
+including the author’s recorded or cloned voice.</li>
+</ul>
+<p>What each named voice actually sounds like — which stock voice, voice
+identifier or recorded voice performs it — is platform configuration, and is
+deliberately outside the scope of this specification. On Leanpub, this
+casting lives in the book’s audiobook settings. (A platform may choose to
+accept in-document casting through its own custom document settings, under
+the existing rules for custom settings; this specification mandates no
+syntax for it.)</p>
+<p>A voice name should be a simple lowercase word, and matching is exact: a
+character named James speaks with the voice named <code>james</code>.</p>
+<p>There are three ways for an author to indicate which voice is speaking at any
+given time, and they deliberately mirror the three ways of indicating
+language:</p>
+<ol>
+<li>The <code>default-audio-voice</code> <strong>document setting</strong>, which sets the default
+voice. Its default value is <code>narrator</code>.</li>
+<li>The <code>audio-voice</code> <strong>attribute</strong>, which temporarily overrides the voice for
+a particular span or block.</li>
+<li>The <code>default</code> <strong>toggle</strong> — <code>{default audio-voice: james}</code> — which restates
+the <code>default-audio-voice</code> document setting mid-document. The new default
+voice applies from that point until the next restatement.</li>
+</ol>
+<p>A voice name which has no casting on the platform resolves to <code>narrator</code>, and
+a Markua Processor should warn — the same fallback rule as an unrecognized
+language code. An uncast <code>author</code> resolves to <code>narrator</code> without a warning:
+the author simply has not chosen a distinct author voice.</p>
+<h3 id="the-attribute" class="definition">
+<span class="number">3.5.5</span>The <code>audio-voice</code> attribute
+</h3>
+<p>An <code>audio-voice</code> attribute can be applied to a particular block or span. After
+that block or span concludes, the voice immediately reverts to the default
+voice.</p>
+<pre><code>The interviewer leaned in. [&quot;But why Markua?&quot;]{audio-voice: james} It was a
+fair question.
+
+{audio-voice: sarah}
+This whole paragraph is spoken in the voice named sarah, and the next
+paragraph reverts to the default voice on its own — there is nothing
+to reset.
+</code></pre>
+<h3 id="toggling-the-default-voice" class="definition">
+<span class="number">3.5.6</span>Toggling the default voice
+</h3>
+<p>The <code>default</code> toggle restates the <code>default-audio-voice</code> setting, setting a
+new default voice which applies until the next restatement:</p>
+<pre><code>{default audio-voice: james}
+
+Everything from here is read in the voice named james — whole sections
+or chapters if the author wishes.
+
+{default audio-voice: narrator}
+
+And now we are back to the book's default narrator.
+</code></pre>
+<p>When a voice change coincides with a language change, both defaults can be
+toggled in one directive, since a scene switch is one event:
+<code>{default lang: jpn, audio-voice: kenji}</code>.</p>
+<h3 id="the-audio-document-settings" class="definition">
+<span class="number">3.5.7</span>The audio document settings
+</h3>
+<p>The narration tunables live in the document settings. All of their names
+contain <code>audio</code>, and the document-wide defaults follow the <code>default-</code> naming
+convention, so each of them can also be restated mid-document with the
+<code>default</code> toggle. Document settings are discussed
+<a href="#document-settings-m-">here</a>.</p>
+<pre><code>{
+  default-audio-voice: narrator,
+  default-audio-emphasis: all,
+  audio-pause: 1.5s,
+  audio-pause-short: 0.5s,
+  audio-pause-long: 3s,
+  audio-speed: 1.0
+}
+</code></pre>
+<ul>
+<li><code>default-audio-voice</code> — the document’s default voice. Default <code>narrator</code>.</li>
+<li><code>default-audio-emphasis</code> — <code>all</code> (the default) or <code>none</code>, as discussed in
+the emphasis section above.</li>
+<li><code>audio-pause</code>, <code>audio-pause-short</code>, <code>audio-pause-long</code> — the durations of
+the three named pauses, in seconds (the <code>s</code> suffix is optional).</li>
+<li><code>audio-speed</code> — the default narration rate multiplier. Default <code>1.0</code>.</li>
+</ul>
+<p>Note what is <em>not</em> here: the casting of voice names onto actual voices. That
+is platform configuration, as discussed in the voices section above.</p>
+<p>The set of <code>audio-*</code> settings is open-ended: a Markua Processor which offers
+additional narration options (narration engine, expressiveness, pauses at
+chapter or section boundaries, and so on) may honor additional <code>audio-*</code>
+settings for them, following the existing rules for custom document settings.</p>
+<h3 id="a-detailed-example" class="definition">
+<span class="number">3.5.8</span>A detailed example
+</h3>
+<pre><code>{
+  audio-pause-long: 4s
+}
+
+# Chapter One
+
+The morning of the interview was gray and cold.
+
+{pause long}
+
+James the interviewer arrived late, coffee in hand.
+[&quot;Let's just get started, shall we?&quot;]{audio-voice: james} He didn't
+apologize. [Charming.]{audio: &quot;sarcastic, drawn out&quot;}
+
+{default audio-voice: james}
+
+What follows is his side of the story, told in his own voice, for
+the rest of this section.
+
+{default audio-voice: author}
+
+And this paragraph is me — the author, in my own voice.
+
+{default audio-voice: narrator}
+
+And here the narrator takes back over.
+</code></pre>
 <h2 id="paragraph-continuations-m-" class="definition">
-<span class="number">3.5</span>Paragraph continuations (M)
+<span class="number">3.6</span>Paragraph continuations (M)
 </h2>
 <p>In books, you can insert things like lists in the middle of paragraphs.</p>
 <p>Ideally, this would be one paragraph. However, it’s not:</p>
@@ -3311,7 +3668,7 @@ bar
 </div>
 </div>
 <h2 id="concatenating-manuscript-files-inserts-blank-lines-between-them-m-" class="definition">
-<span class="number">3.6</span>Concatenating manuscript files inserts blank lines between them (M)
+<span class="number">3.7</span>Concatenating manuscript files inserts blank lines between them (M)
 </h2>
 <p>A Markua document can be written in one file or multiple manuscript files. If a
 manuscript is written in multiple files, these files are concatenated together
@@ -3515,6 +3872,7 @@ the defaults are in one list. These defaults are listed below.</p>
   chapter-number-format: name
   code-block-name: figure
   default-code-language: guess
+  default-lang: eng
   default-random-choice-order: false
   default-random-question-order: false
   default-table-column-spacing: 6pt
@@ -3522,7 +3880,6 @@ the defaults are in one list. These defaults are listed below.</p>
   include-exercises-in-book: false
   include-page-numbers-in-references: true
   italicize-underlines: true
-  lang: eng
   list-figures: combined
   number-figures: sequential
   part-number-format: name
@@ -3582,6 +3939,11 @@ inserted with tildes. The default language for inline resources delimited by
 three tildes is always <code>text</code>, but you can override the default on individual
 resources of course. Finally, code spans do not support syntax highlighting, so
 there is no equivalent setting for the default language of code spans.</p>
+<p><code>default-lang</code>
+: The <a href="https://en.wikipedia.org/wiki/ISO_639-3">IS0 639-3</a> three character
+language code of the language that the Markua document is written in. The
+default is <code>eng</code>. In earlier versions of Markua this setting was named <code>lang</code>;
+a Markua Processor should accept <code>lang</code> as an alias.</p>
 <p><code>default-random-choice-order</code>
 : <code>true</code> or <code>false</code>. The default is <code>false</code>. This sets the default behavior of
 multiple choice questions in all quizzes and exercises in the course.
@@ -3618,16 +3980,14 @@ reference is displayed. If true (the default), the text includes the page
 number (e.g. “Figure 8.2: Anatomy of a Squirrel on page 42”) when inserted in
 a PDF; if false, it does not (e.g. “Figure 8.2: Anatomy of a Squirrel”. This
 setting has no effect on EPUB, which never includes page numbers in references
-(since the text is resizable).</p>
+(since the text is resizable). This setting only affects <code>#f</code>. A smart
+crosslink which asks for the page number by itself with <code>#p</code> always gets it in
+a PDF, regardless of this setting.</p>
 <p><code>italicize-underlines</code>
 : <code>true</code> or <code>false</code>. The default value is <code>true</code>. If <code>italicize-underlines</code> is
 <code>true</code>, then <code>_this_</code> and <code>*this*</code> are both italic. If <code>italicize-underlines</code> is
 <code>false</code>, then <code>_this_</code> is underlined while <code>*this*</code> is italic. This is discussed
 <a href="#underline-m-">here</a>.</p>
-<p><code>lang</code>
-: The <a href="https://en.wikipedia.org/wiki/ISO_639-3">IS0 639-3</a> three character
-language code of the language that the Markua document is written in. The
-default is <code>eng</code>.</p>
 <p><code>list-figures</code>
 : <code>combined</code>, <code>groups</code> or <code>none</code>. The default value is <code>combined</code>. This setting
 controls whether figures are listed in one or more lists near the beginning of
@@ -6735,9 +7095,9 @@ with either delimiter, and specified attributes override default ones. The only
 reason there are different defaults are to make things easier to type.
 Programmers refer to such niceties as “syntactic sugar”.</p>
 <p>The default value of block code resources inserted with three backticks can be
-overridden from <code>guess</code> to some other value by setting by the
-<code>default-code-language</code> attribute on the entire Markua document. (This attribute
-has no effect on resources inserted with three tildes, or on code spans.)</p>
+overridden from <code>guess</code> to some other value by the <code>default-code-language</code>
+document setting. (This setting has no effect on resources inserted with three
+tildes, or on code spans.)</p>
 <h3 id="local-code-resources" class="definition">
 <span class="number">7.6.2</span>Local Code Resources
 </h3>
@@ -18029,9 +18389,12 @@ in your book. When creating such a reference, it’s helpful to be able to
 reference the title and number of the part, chapter, section or figure.</p>
 <p>It is also helpful (especially in a print book) to be able to reference
 a part, chapter, section or figure by its page number. This is a bit complex.
-Whether page numbers are output in smart crosslinks is determined by the
-<code>include-page-numbers-in-references</code> document setting, which defaults to
-<code>true</code>. It is also determined by the output format: page numbers are supported
+There are two ways to get a page number into a smart crosslink. The first is
+the full title, <code>#f</code>, which can end with the page number. Whether it does is
+determined by the <code>include-page-numbers-in-references</code> document setting, which
+defaults to <code>true</code>. The second is to ask for the page number by itself, with
+<code>#p</code>. This is not affected by that setting. Either way, whether a page number
+is output is also determined by the output format: page numbers are supported
 in PDF, but HTML and EPUB do not support outputting page numbers in references.
 For EPUB, static page numbers in smart crosslinks make no sense because EPUB
 files have resizable text (and thus the page numbers vary). For HTML, page
@@ -18080,14 +18443,20 @@ document.
 
 This is in figure [#n](#fancy-diagram), arguably the fanciest diagram in this
 document.
+
+The fanciest diagram in this document is on page [#p](#fancy-diagram).
+
+See [#s, page #p](#fancy-diagram), arguably the fanciest diagram in this
+document.
 </code></pre>
-<p>Here’s how these references to titles and numbers work:</p>
+<p>Here’s how these references to titles, numbers and page numbers work:</p>
 <ul>
 <li><code>#t</code> is for “title”</li>
 <li><code>#n</code> is for “number”</li>
 <li><code>#d</code> is for “description” (e.g. “Figure”, “Chapter”, “Section”)</li>
 <li><code>#s</code> is for “short title” (e.g. “Figure 5”, “Chapter 3”, “Section 3.2”)</li>
 <li><code>#f</code> is for “full title”</li>
+<li><code>#p</code> is for “page number”</li>
 </ul>
 <p>So, for a “Figure 8.2: Anatomy of a Squirrel” on page 42, these are:</p>
 <ul>
@@ -18100,6 +18469,7 @@ document.
 “Figure 8.2: Anatomy of a Squirrel on page 42”. In PDF, if
 <code>include-page-numbers-in-references</code> is false, it is “Figure 8.2:
 Anatomy of a Squirrel” (just like EPUB).</li>
+<li><code>#p</code> is “42” in PDF. In EPUB and HTML, it is nothing.</li>
 </ul>
 <p>Note that for a book which is in English:</p>
 <ul>
@@ -18118,6 +18488,23 @@ and <code>#t</code> and <code>#n</code> will be used by authors who prefer contr
 The #d is for very lazy authors who like saving keystrokes and/or who don’t know
 whether their publisher will call the code samples “Listing”, “Example” or some
 other word and want to protect themselves against extra work.</p>
+<p>The <code>#p</code> is for authors who want the page number with their own words around
+it, instead of at the end of a full title. So, you can write
+<code>see page [#p](#fancy-diagram)</code> to get “see page 42”,
+<code>([#s](#fancy-diagram), p. [#p](#fancy-diagram))</code> to get “(Figure 8.2, p. 42)”,
+or <code>[#s, page #p](#fancy-diagram)</code> to get “Figure 8.2, page 42”. Since the
+words around the <code>#p</code> are yours, they are in the language of your book, and
+they say whatever you want them to say.</p>
+<p>The <code>#p</code> outputs the page number and nothing else. It does so in PDF regardless
+of the <code>include-page-numbers-in-references</code> document setting, since that
+setting is about what <code>#f</code> does, and if you type <code>#p</code> you obviously want the
+page number.</p>
+<p>Since EPUB and HTML have no page numbers, a <code>#p</code> outputs nothing in those
+formats: <code>see page [#p](#fancy-diagram)</code> is “see page 42” in PDF, but it is
+“see page “ in EPUB and HTML. This looks broken, because it is. So, only use
+<code>#p</code> in a book which will be read as a PDF or in print. If your book will also
+be read as an EPUB or on the web, use <code>#f</code> instead: its page number (and the
+“on page” in front of it) only appears in the formats which have pages.</p>
 <p>Finally, note that you can make a smart crosslink to any id, including that of
 a paragraph or span inside some chapter, section or sub-section. What the
 Markua Processor should do is the following:</p>
@@ -18140,6 +18527,12 @@ number in a language-specific way (in English <code>#d #n: #t  on page &lt;numbe
 [without the <code>&lt;&gt;</code>] if the <code>include-page-numbers-in-references</code> document
 setting is true, and <code>#d #n: #t</code> if the <code>include-page-numbers-in-references</code>
 document setting is false.</li>
+<li><code>#p</code> is for “page number”, which is the number of the page which the thing
+with the id is itself on, in an output format which has pages. So, for a
+paragraph or span, this is the page which that paragraph or span is on, not
+the page on which its chapter or section starts. (This is the same page
+number which <code>#f</code> uses.) In an output format which does not have pages, the
+<code>#p</code> is nothing.</li>
 </ul>
 <p>So, for a “Figure 8.2: Anatomy of a Squirrel” on page 42, these are:</p>
 <ul>
@@ -18152,6 +18545,7 @@ document setting is false.</li>
 “Figure 8.2: Anatomy of a Squirrel on page 42”. In PDF, if
 <code>include-page-numbers-in-references</code> is false, it is “Figure 8.2: Anatomy
 of a Squirrel” (just like EPUB).</li>
+<li><code>#p</code> is “42” in PDF. In EPUB and HTML, it is nothing.</li>
 </ul>
 <p>Note that the <code>code-block-name</code>, and <code>table-name</code> settings affect the words
 used to name code listings and tables: they can be referred to as figure, or

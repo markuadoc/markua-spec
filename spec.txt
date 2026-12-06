@@ -3737,7 +3737,9 @@ reference is displayed. If true (the default), the text includes the page
 number (e.g. "Figure 8.2: Anatomy of a Squirrel on page 42") when inserted in
 a PDF; if false, it does not (e.g. "Figure 8.2: Anatomy of a Squirrel". This
 setting has no effect on EPUB, which never includes page numbers in references
-(since the text is resizable).
+(since the text is resizable). This setting only affects `#f`. A smart
+crosslink which asks for the page number by itself with `#p` always gets it in
+a PDF, regardless of this setting.
 
 `italicize-underlines`
 : `true` or `false`. The default value is `true`. If `italicize-underlines` is
@@ -15857,9 +15859,12 @@ reference the title and number of the part, chapter, section or figure.
 
 It is also helpful (especially in a print book) to be able to reference
 a part, chapter, section or figure by its page number. This is a bit complex.
-Whether page numbers are output in smart crosslinks is determined by the
-`include-page-numbers-in-references` document setting, which defaults to
-`true`. It is also determined by the output format: page numbers are supported
+There are two ways to get a page number into a smart crosslink. The first is
+the full title, `#f`, which can end with the page number. Whether it does is
+determined by the `include-page-numbers-in-references` document setting, which
+defaults to `true`. The second is to ask for the page number by itself, with
+`#p`. This is not affected by that setting. Either way, whether a page number
+is output is also determined by the output format: page numbers are supported
 in PDF, but HTML and EPUB do not support outputting page numbers in references.
 For EPUB, static page numbers in smart crosslinks make no sense because EPUB
 files have resizable text (and thus the page numbers vary). For HTML, page
@@ -15915,15 +15920,21 @@ document.
 
 This is in figure [#n](#fancy-diagram), arguably the fanciest diagram in this
 document.
+
+The fanciest diagram in this document is on page [#p](#fancy-diagram).
+
+See [#s, page #p](#fancy-diagram), arguably the fanciest diagram in this
+document.
 ~~~
 
-Here's how these references to titles and numbers work:
+Here's how these references to titles, numbers and page numbers work:
 
 * `#t` is for "title"
 * `#n` is for "number"
 * `#d` is for "description" (e.g. "Figure", "Chapter", "Section")
 * `#s` is for "short title" (e.g. "Figure 5", "Chapter 3", "Section 3.2")
 * `#f` is for "full title"
+* `#p` is for "page number"
 
 So, for a "Figure 8.2: Anatomy of a Squirrel" on page 42, these are:
 
@@ -15936,6 +15947,7 @@ So, for a "Figure 8.2: Anatomy of a Squirrel" on page 42, these are:
   "Figure 8.2: Anatomy of a Squirrel on page 42". In PDF, if
   `include-page-numbers-in-references` is false, it is "Figure 8.2:
   Anatomy of a Squirrel" (just like EPUB).
+* `#p` is "42" in PDF. In EPUB and HTML, it is nothing.
 
 Note that for a book which is in English:
 
@@ -15957,6 +15969,26 @@ and `#t` and `#n` will be used by authors who prefer control and brevity.
 The #d is for very lazy authors who like saving keystrokes and/or who don't know
 whether their publisher will call the code samples "Listing", "Example" or some
 other word and want to protect themselves against extra work.
+
+The `#p` is for authors who want the page number with their own words around
+it, instead of at the end of a full title. So, you can write
+`see page [#p](#fancy-diagram)` to get "see page 42",
+`([#s](#fancy-diagram), p. [#p](#fancy-diagram))` to get "(Figure 8.2, p. 42)",
+or `[#s, page #p](#fancy-diagram)` to get "Figure 8.2, page 42". Since the
+words around the `#p` are yours, they are in the language of your book, and
+they say whatever you want them to say.
+
+The `#p` outputs the page number and nothing else. It does so in PDF regardless
+of the `include-page-numbers-in-references` document setting, since that
+setting is about what `#f` does, and if you type `#p` you obviously want the
+page number.
+
+Since EPUB and HTML have no page numbers, a `#p` outputs nothing in those
+formats: `see page [#p](#fancy-diagram)` is "see page 42" in PDF, but it is
+"see page " in EPUB and HTML. This looks broken, because it is. So, only use
+`#p` in a book which will be read as a PDF or in print. If your book will also
+be read as an EPUB or on the web, use `#f` instead: its page number (and the
+"on page" in front of it) only appears in the formats which have pages.
 
 Finally, note that you can make a smart crosslink to any id, including that of
 a paragraph or span inside some chapter, section or sub-section. What the
@@ -15980,6 +16012,12 @@ Markua Processor should do is the following:
   [without the `<>`] if the `include-page-numbers-in-references` document
   setting is true, and `#d #n: #t` if the `include-page-numbers-in-references`
   document setting is false.
+* `#p` is for "page number", which is the number of the page which the thing
+  with the id is itself on, in an output format which has pages. So, for a
+  paragraph or span, this is the page which that paragraph or span is on, not
+  the page on which its chapter or section starts. (This is the same page
+  number which `#f` uses.) In an output format which does not have pages, the
+  `#p` is nothing.
 
 So, for a "Figure 8.2: Anatomy of a Squirrel" on page 42, these are:
 
@@ -15992,6 +16030,7 @@ So, for a "Figure 8.2: Anatomy of a Squirrel" on page 42, these are:
   "Figure 8.2: Anatomy of a Squirrel on page 42". In PDF, if
   `include-page-numbers-in-references` is false, it is "Figure 8.2: Anatomy
   of a Squirrel" (just like EPUB).
+* `#p` is "42" in PDF. In EPUB and HTML, it is nothing.
 
 Note that the `code-block-name`, and `table-name` settings affect the words
 used to name code listings and tables: they can be referred to as figure, or

@@ -2773,7 +2773,7 @@ narration: the `pause` action. Audio narration also leans on the `default`
 toggle, to switch the default voice mid-document.
 
 These are important enough that they are discussed in their own section on
-audio narration below, which also discusses the `audio`, `video`,
+audio narration below, which also discusses the `audio`, `video-prompt`,
 `audio-emphasis` and `audio-voice` attributes and the audio document settings.
 
 
@@ -3023,8 +3023,8 @@ means it is versioned with the text, portable between platforms, and visible
 in diffs like any other prose change.
 
 All of the constructs in this section share one rule: **they have no visible
-effect on output which is not narrated**. A span with an `audio`, `video`,
-`audio-emphasis` or
+effect on output which is not narrated**. A span with an `audio`,
+`video-prompt`, `audio-emphasis` or
 `audio-voice` attribute renders as its plain text; the `pause` directive and
 the `default` toggles produce nothing at all. A book with narration
 markup and the same book without it must look identical in print, EPUB and web
@@ -3101,18 +3101,18 @@ a portable starting point rather than an exhaustive one.
 In non-audio output the span renders as its plain text and the attribute has no
 visible effect.
 
-### The `video` attribute
+### The `video-prompt` attribute
 
 A book can also be made into a narrated video, just as it can be made into an
-audiobook. A `video` attribute can be applied to a span or block to direct what
-is shown while its text is narrated. Its value is a prompt:
+audiobook. A `video-prompt` attribute can be applied to a span or block to
+direct what is shown while its text is narrated. Its value is a prompt:
 
 ~~~
-[The harbor was empty.]{video: "a deserted harbor at dawn"}
+[The harbor was empty.]{video-prompt: "a deserted harbor at dawn"}
 
-She opened [the letter]{video: "Close-up of an old letter being unfolded by candlelight. The paper is yellowed and creased, the handwriting is small and slanted, and the words \"come home\" are underlined twice."} and read it again.
+She opened [the letter]{video-prompt: "Close-up of an old letter being unfolded by candlelight. The paper is yellowed and creased, the handwriting is small and slanted, and the words \"come home\" are underlined twice."} and read it again.
 
-{video: "A slow aerial shot of a mountain village in winter, with smoke rising from the chimneys and one set of footprints in the snow."}
+{video-prompt: "A slow aerial shot of a mountain village in winter, with smoke rising from the chimneys and one set of footprints in the snow."}
 This prompt directs what is shown while this entire paragraph is narrated,
 and it has no effect on the next paragraph.
 ~~~
@@ -3129,10 +3129,16 @@ which produces a narrated video of the book passes the prompt to whatever makes
 the video. If it cannot use a prompt, or some part of one, it ignores what it
 cannot use, and the text is still narrated.
 
-On a heading, the `video` attribute has a different meaning: it is the URL of a
-video which accompanies the chapter or section, as discussed
-[here](#accompanying-video-and-youtube-attributes-on-headings). So, a `video`
-attribute is a prompt only on a span, or on a block which is not a heading.
+The `video-prompt` attribute is not the `video` attribute which a heading can
+have. That one is the URL of a video which accompanies the chapter or section,
+as discussed [here](#accompanying-video-and-youtube-attributes-on-headings). A
+heading is a block, so it can have a `video-prompt` attribute too, and it can
+have both:
+
+~~~
+{video: "https://www.youtube.com/watch?v=ozO0kOnqmyA", video-prompt: "A title card with the words \"Lean Publishing\" in white on dark blue."}
+# Lean Publishing
+~~~
 
 In all other output, including an audiobook, the text is output as though the
 attribute were not there.

@@ -3060,8 +3060,8 @@ discusses the <code>lang</code> attribute and the <code>default-lang</code> docu
 narration: the <code>pause</code> action. Audio narration also leans on the <code>default</code>
 toggle, to switch the default voice mid-document.</p>
 <p>These are important enough that they are discussed in their own section on
-audio narration below, which also discusses the <code>audio</code>, <code>audio-emphasis</code> and
-<code>audio-voice</code> attributes and the audio document settings.</p>
+audio narration below, which also discusses the <code>audio</code>, <code>video</code>,
+<code>audio-emphasis</code> and <code>audio-voice</code> attributes and the audio document settings.</p>
 <h3 id="the-hanging-indent-directives" class="definition">
 <span class="number">3.3.7</span>The hanging indent directives
 </h3>
@@ -3275,7 +3275,8 @@ should be delivered, and who is speaking. Keeping this in the Markua document
 means it is versioned with the text, portable between platforms, and visible
 in diffs like any other prose change.</p>
 <p>All of the constructs in this section share one rule: <strong>they have no visible
-effect on non-audio output</strong>. A span with an <code>audio</code>, <code>audio-emphasis</code> or
+effect on output which is not narrated</strong>. A span with an <code>audio</code>, <code>video</code>,
+<code>audio-emphasis</code> or
 <code>audio-voice</code> attribute renders as its plain text; the <code>pause</code> directive and
 the <code>default</code> toggles produce nothing at all. A book with narration
 markup and the same book without it must look identical in print, EPUB and web
@@ -3341,8 +3342,38 @@ narration model Leanpub’s implementation targets (ElevenLabs’ v3), so they a
 a portable starting point rather than an exhaustive one.</p>
 <p>In non-audio output the span renders as its plain text and the attribute has no
 visible effect.</p>
+<h3 id="the-attribute" class="definition">
+<span class="number">3.5.3</span>The <code>video</code> attribute
+</h3>
+<p>A book can also be made into a narrated video, just as it can be made into an
+audiobook. A <code>video</code> attribute can be applied to a span or block to direct what
+is shown while its text is narrated. Its value is a prompt:</p>
+<pre><code>[The harbor was empty.]{video: &quot;a deserted harbor at dawn&quot;}
+
+She opened [the letter]{video: &quot;Close-up of an old letter being unfolded by candlelight. The paper is yellowed and creased, the handwriting is small and slanted, and the words \&quot;come home\&quot; are underlined twice.&quot;} and read it again.
+
+{video: &quot;A slow aerial shot of a mountain village in winter, with smoke rising from the chimneys and one set of footprints in the snow.&quot;}
+This prompt directs what is shown while this entire paragraph is narrated,
+and it has no effect on the next paragraph.
+</code></pre>
+<p>A prompt is free text, and it can be as short or as long as the author wants.
+Unlike the value of an <code>audio</code> attribute, it is not a list of directions: it is
+one piece of text, and any commas in it are just punctuation. Since a prompt
+usually contains spaces and commas, it should be in quotes. As with any other
+attribute value, a double quote inside double quotes must be escaped with a
+backslash, as in the second example above.</p>
+<p>This specification does not define a vocabulary for prompts. A Markua Processor
+which produces a narrated video of the book passes the prompt to whatever makes
+the video. If it cannot use a prompt, or some part of one, it ignores what it
+cannot use, and the text is still narrated.</p>
+<p>On a heading, the <code>video</code> attribute has a different meaning: it is the URL of a
+video which accompanies the chapter or section, as discussed
+<a href="#accompanying-video-and-youtube-attributes-on-headings">here</a>. So, a <code>video</code>
+attribute is a prompt only on a span, or on a block which is not a heading.</p>
+<p>In all other output, including an audiobook, the text is output as though the
+attribute were not there.</p>
 <h3 id="emphasis-is-narration-markup" class="definition">
-<span class="number">3.5.3</span>Emphasis is narration markup
+<span class="number">3.5.4</span>Emphasis is narration markup
 </h3>
 <p>Markua’s existing emphasis already carries narration intent, and no new syntax
 is needed for it: when narrating, em (italic) and underlined text should be
@@ -3380,7 +3411,7 @@ Emphasis in this document is not narrated — except that you must
 [*never*]{audio-emphasis: all} feed a Markua Processor after midnight.
 </code></pre>
 <h3 id="voices" class="definition">
-<span class="number">3.5.4</span>Voices
+<span class="number">3.5.5</span>Voices
 </h3>
 <p>Books with dialogue, interviews or multiple narrators need more than one
 voice. Voices in Markua are <strong>named</strong>: the author picks a name for each voice
@@ -3420,7 +3451,7 @@ a Markua Processor should warn — the same fallback rule as an unrecognized
 language code. An uncast <code>author</code> resolves to <code>narrator</code> without a warning:
 the author simply has not chosen a distinct author voice.</p>
 <h3 id="the-attribute" class="definition">
-<span class="number">3.5.5</span>The <code>audio-voice</code> attribute
+<span class="number">3.5.6</span>The <code>audio-voice</code> attribute
 </h3>
 <p>An <code>audio-voice</code> attribute can be applied to a particular block or span. After
 that block or span concludes, the voice immediately reverts to the default
@@ -3434,7 +3465,7 @@ paragraph reverts to the default voice on its own — there is nothing
 to reset.
 </code></pre>
 <h3 id="toggling-the-default-voice" class="definition">
-<span class="number">3.5.6</span>Toggling the default voice
+<span class="number">3.5.7</span>Toggling the default voice
 </h3>
 <p>The <code>default</code> toggle restates the <code>default-audio-voice</code> setting, setting a
 new default voice which applies until the next restatement:</p>
@@ -3451,7 +3482,7 @@ And now we are back to the book's default narrator.
 toggled in one directive, since a scene switch is one event:
 <code>{default lang: jpn, audio-voice: kenji}</code>.</p>
 <h3 id="the-audio-document-settings" class="definition">
-<span class="number">3.5.7</span>The audio document settings
+<span class="number">3.5.8</span>The audio document settings
 </h3>
 <p>The narration tunables live in the document settings. All of their names
 contain <code>audio</code>, and the document-wide defaults follow the <code>default-</code> naming
@@ -3482,7 +3513,7 @@ additional narration options (narration engine, expressiveness, pauses at
 chapter or section boundaries, and so on) may honor additional <code>audio-*</code>
 settings for them, following the existing rules for custom document settings.</p>
 <h3 id="a-detailed-example" class="definition">
-<span class="number">3.5.8</span>A detailed example
+<span class="number">3.5.9</span>A detailed example
 </h3>
 <pre><code>{
   audio-pause-long: 4s

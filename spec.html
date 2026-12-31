@@ -2735,6 +2735,11 @@ This is a convenience since YouTube is so popular.</p>
 
 This chapter discusses Lean Publishing, which is discussed in this 2013 video.
 </code></pre>
+<p>A <code>video</code> attribute is not only for headings, and its value is not always a
+URL. It can also be applied to a span, or to a block which is not a heading,
+and its value can also be a prompt, which describes a video to be made. This is
+discussed in the section on
+<a href="#audio-narration-pauses-delivery-direction-and-voices-m-">audio narration</a>.</p>
 <h3 id="extension-attributes" class="definition">
 <span class="number">3.2.10</span>Extension attributes
 </h3>
@@ -3060,7 +3065,7 @@ discusses the <code>lang</code> attribute and the <code>default-lang</code> docu
 narration: the <code>pause</code> action. Audio narration also leans on the <code>default</code>
 toggle, to switch the default voice mid-document.</p>
 <p>These are important enough that they are discussed in their own section on
-audio narration below, which also discusses the <code>audio</code>, <code>video-prompt</code>,
+audio narration below, which also discusses the <code>audio</code>, <code>video</code>,
 <code>audio-emphasis</code> and <code>audio-voice</code> attributes and the audio document settings.</p>
 <h3 id="the-hanging-indent-directives" class="definition">
 <span class="number">3.3.7</span>The hanging indent directives
@@ -3275,8 +3280,8 @@ should be delivered, and who is speaking. Keeping this in the Markua document
 means it is versioned with the text, portable between platforms, and visible
 in diffs like any other prose change.</p>
 <p>All of the constructs in this section share one rule: <strong>they have no visible
-effect on output which is not narrated</strong>. A span with an <code>audio</code>,
-<code>video-prompt</code>, <code>audio-emphasis</code> or
+effect on output which is not narrated</strong>. A span with an <code>audio</code>, <code>video</code>,
+<code>audio-emphasis</code> or
 <code>audio-voice</code> attribute renders as its plain text; the <code>pause</code> directive and
 the <code>default</code> toggles produce nothing at all. A book with narration
 markup and the same book without it must look identical in print, EPUB and web
@@ -3345,44 +3350,41 @@ visible effect.</p>
 <h3 id="the-attribute" class="definition">
 <span class="number">3.5.3</span>The <code>video</code> attribute
 </h3>
-<p>A heading can have a <code>video</code> attribute. Its value is the full URL of a video
-which accompanies the chapter or section:</p>
-<pre><code>{video: &quot;https://www.youtube.com/watch?v=ozO0kOnqmyA&quot;}
-# Lean Publishing
-
-This chapter discusses Lean Publishing, which is discussed in this 2013 video.
-</code></pre>
-<p>The <code>video</code> attribute is discussed in full
-<a href="#accompanying-video-and-youtube-attributes-on-headings">here</a>. It is not
-narration markup, and it is in this section only because its name is so close
-to that of the <code>video-prompt</code> attribute, which is discussed next. The two
-attributes are different in three ways:</p>
-<ol>
-<li>The value of a <code>video</code> attribute is a URL, so the video already exists. The
-value of a <code>video-prompt</code> attribute is a prompt, which directs what is shown
-in a video which has yet to be made.</li>
-<li>A <code>video</code> attribute can only be applied to a heading. On a span, or on a
-block which is not a heading, it is ignored like any other attribute which a
-Markua Processor does not understand: it is never read as a prompt. A
-<code>video-prompt</code> attribute can be applied to a span or to any block.</li>
-<li>A <code>video</code> attribute means the same thing whether or not the book is
-narrated. So, the rule at the start of this section does not apply to it: in
-a course, for example, the video is shown with its lesson.</li>
-</ol>
-<h3 id="the-attribute" class="definition">
-<span class="number">3.5.4</span>The <code>video-prompt</code> attribute
-</h3>
 <p>A book can also be made into a narrated video, just as it can be made into an
-audiobook. A <code>video-prompt</code> attribute can be applied to a span or block to
-direct what is shown while its text is narrated. Its value is a prompt:</p>
-<pre><code>[The harbor was empty.]{video-prompt: &quot;a deserted harbor at dawn&quot;}
+audiobook. A <code>video</code> attribute can be applied to a span or block to say which
+video goes with its text: that is, what is shown while the text is narrated.
+Its value is either a prompt, which describes a video to be made, or a URL,
+which is the address of a video which already exists:</p>
+<pre><code>[The harbor was empty.]{video: &quot;a deserted harbor at dawn&quot;}
 
-She opened [the letter]{video-prompt: &quot;Close-up of an old letter being unfolded by candlelight. The paper is yellowed and creased, the handwriting is small and slanted, and the words \&quot;come home\&quot; are underlined twice.&quot;} and read it again.
+She opened [the letter]{video: &quot;Close-up of an old letter being unfolded by candlelight. The paper is yellowed and creased, the handwriting is small and slanted, and the words \&quot;come home\&quot; are underlined twice.&quot;} and read it again.
 
-{video-prompt: &quot;A slow aerial shot of a mountain village in winter, with smoke rising from the chimneys and one set of footprints in the snow.&quot;}
+{video: &quot;A slow aerial shot of a mountain village in winter, with smoke rising from the chimneys and one set of footprints in the snow.&quot;}
 This prompt directs what is shown while this entire paragraph is narrated,
 and it has no effect on the next paragraph.
+
+{video: &quot;https://example.com/videos/harbor-at-dawn.mp4&quot;}
+The video at this URL is shown while this paragraph is narrated.
 </code></pre>
+<p>A <code>video</code> attribute is one thing: the video which goes with its span or block.
+So, there is one attribute for it, and its value is a prompt or a URL, never
+both. An author who has the video gives its URL, and an author who does not
+have it describes it.</p>
+<p>A Markua Processor decides whether a value is a URL or a prompt by looking at
+the value itself. It applies these three rules in order:</p>
+<ol>
+<li>A value which contains no whitespace, and which starts with <code>http://</code> or
+<code>https://</code>, is a URL.</li>
+<li>Any other value which contains no whitespace, and which contains a slash or
+starts with <code>www.</code>, was meant to be a URL but is not one. Examples are
+<code>htps://example.com/harbor.mp4</code>, <code>www.example.com/harbor.mp4</code> and
+<code>videos/harbor.mp4</code>. The attribute is ignored, and a Markua Processor should
+add a warning to its list of warnings. Such a value must not be used as a
+prompt.</li>
+<li>Any other value is a prompt.</li>
+</ol>
+<p>So, a prompt can be one word, as in <code>{video: sunset}</code>, and a prompt can mention
+a URL, since a prompt of more than one word contains whitespace.</p>
 <p>A prompt is free text, and it can be as short or as long as the author wants.
 Unlike the value of an <code>audio</code> attribute, it is not a list of directions: it is
 one piece of text, and any commas in it are just punctuation. Since a prompt
@@ -3392,16 +3394,25 @@ backslash, as in the second example above.</p>
 <p>This specification does not define a vocabulary for prompts. A Markua Processor
 which produces a narrated video of the book passes the prompt to whatever makes
 the video. If it cannot use a prompt, or some part of one, it ignores what it
-cannot use, and the text is still narrated.</p>
-<p>A heading is a block, so it can have a <code>video-prompt</code> attribute too. It can
-have one as well as a <code>video</code> attribute:</p>
-<pre><code>{video: &quot;https://www.youtube.com/watch?v=ozO0kOnqmyA&quot;, video-prompt: &quot;A title card with the words \&quot;Lean Publishing\&quot; in white on dark blue.&quot;}
+cannot use, and the text is still narrated. It does the same with a URL: if it
+cannot use the video at that URL, it ignores it, and the text is still
+narrated.</p>
+<p>A heading is a block, so it can have a <code>video</code> attribute too. With a prompt, it
+directs what is shown while the heading is narrated:</p>
+<pre><code>{video: &quot;A title card with the words \&quot;Lean Publishing\&quot; in white on dark blue.&quot;}
 # Lean Publishing
 </code></pre>
+<p>With a URL, a <code>video</code> attribute on a heading means what it has always meant:
+the video is the one which accompanies the whole chapter or section, as
+discussed <a href="#accompanying-video-and-youtube-attributes-on-headings">here</a>.</p>
 <p>In all other output, including an audiobook, the text is output as though the
-attribute were not there.</p>
+attribute were not there. To put a video in the text itself, insert it as a
+<a href="#video-resources-m-">video resource</a> instead. The one exception is a URL on a
+heading: the video which accompanies a chapter or section is not narration
+markup, so it has its usual effect in other output too. In a course, for
+example, the video is shown with its lesson.</p>
 <h3 id="emphasis-is-narration-markup" class="definition">
-<span class="number">3.5.5</span>Emphasis is narration markup
+<span class="number">3.5.4</span>Emphasis is narration markup
 </h3>
 <p>Markua’s existing emphasis already carries narration intent, and no new syntax
 is needed for it: when narrating, em (italic) and underlined text should be
@@ -3439,7 +3450,7 @@ Emphasis in this document is not narrated — except that you must
 [*never*]{audio-emphasis: all} feed a Markua Processor after midnight.
 </code></pre>
 <h3 id="voices" class="definition">
-<span class="number">3.5.6</span>Voices
+<span class="number">3.5.5</span>Voices
 </h3>
 <p>Books with dialogue, interviews or multiple narrators need more than one
 voice. Voices in Markua are <strong>named</strong>: the author picks a name for each voice
@@ -3479,7 +3490,7 @@ a Markua Processor should warn — the same fallback rule as an unrecognized
 language code. An uncast <code>author</code> resolves to <code>narrator</code> without a warning:
 the author simply has not chosen a distinct author voice.</p>
 <h3 id="the-attribute" class="definition">
-<span class="number">3.5.7</span>The <code>audio-voice</code> attribute
+<span class="number">3.5.6</span>The <code>audio-voice</code> attribute
 </h3>
 <p>An <code>audio-voice</code> attribute can be applied to a particular block or span. After
 that block or span concludes, the voice immediately reverts to the default
@@ -3493,7 +3504,7 @@ paragraph reverts to the default voice on its own — there is nothing
 to reset.
 </code></pre>
 <h3 id="toggling-the-default-voice" class="definition">
-<span class="number">3.5.8</span>Toggling the default voice
+<span class="number">3.5.7</span>Toggling the default voice
 </h3>
 <p>The <code>default</code> toggle restates the <code>default-audio-voice</code> setting, setting a
 new default voice which applies until the next restatement:</p>
@@ -3510,7 +3521,7 @@ And now we are back to the book's default narrator.
 toggled in one directive, since a scene switch is one event:
 <code>{default lang: jpn, audio-voice: kenji}</code>.</p>
 <h3 id="the-audio-document-settings" class="definition">
-<span class="number">3.5.9</span>The audio document settings
+<span class="number">3.5.8</span>The audio document settings
 </h3>
 <p>The narration tunables live in the document settings. All of their names
 contain <code>audio</code>, and the document-wide defaults follow the <code>default-</code> naming
@@ -3541,7 +3552,7 @@ additional narration options (narration engine, expressiveness, pauses at
 chapter or section boundaries, and so on) may honor additional <code>audio-*</code>
 settings for them, following the existing rules for custom document settings.</p>
 <h3 id="a-detailed-example" class="definition">
-<span class="number">3.5.10</span>A detailed example
+<span class="number">3.5.9</span>A detailed example
 </h3>
 <pre><code>{
   audio-pause-long: 4s

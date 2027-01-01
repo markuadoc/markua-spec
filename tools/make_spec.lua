@@ -26,7 +26,8 @@ end
 local extract_label = function(cur)
   local label = ""
   for subcur, subentering, subnode_type in cmark.walk(cur) do
-    if subentering and subnode_type == cmark.NODE_TEXT then
+    if subentering and (subnode_type == cmark.NODE_TEXT or
+                        subnode_type == cmark.NODE_CODE) then
       label = label .. cmark.node_get_literal(subcur)
     elseif subentering and subnode_type == cmark.NODE_SOFTBREAK then
       label = label .. " "

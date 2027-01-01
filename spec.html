@@ -873,7 +873,7 @@ probably want to start by doing these three steps:</p>
 <li>Update any document settings</li>
 </ol>
 <p>These are all described below.</p>
-<h3 id="rename-all-attributes-to" class="definition">
+<h3 id="rename-all-caption-attributes-to-title" class="definition">
 <span class="number">1.11.1</span>Rename all <code>caption</code> attributes to <code>title</code>
 </h3>
 <p>First, you will want to do a find-replace in your Markua manuscript to update
@@ -1746,7 +1746,7 @@ raw HTML:</p>
 </div>
 </div>
 <p>But they work in all other contexts, including URLs and link titles,
-link references, and <a href="#info-string">info strings</a> in <a href="#fenced-code-block">fenced code blocks</a>:</p>
+link references, and <a href="#info-string">info strings</a> in <a href="#fenced-code-blocks">fenced code blocks</a>:</p>
 <div class="example" id="example-22">
 <div class="examplenum">
 <a href="#example-22">Example 22</a>
@@ -3144,7 +3144,7 @@ Processors must support the <code>eng</code> value. Support for all other langua
 is optional. If the language code given as the value of <code>default-lang</code> or
 <code>lang</code> is not supported or is unrecognized, it must be interpreted as <code>eng</code>
 and switch the font accordingly and switch the direction to left-to-right.</p>
-<h3 id="the-document-setting" class="definition">
+<h3 id="the-default-lang-document-setting" class="definition">
 <span class="number">3.4.1</span>The <code>default-lang</code> document setting
 </h3>
 <p>A Markua document has a global <code>default-lang</code> document setting, which sets
@@ -3155,7 +3155,7 @@ Processor should accept <code>lang</code> as an alias for <code>default-lang</co
 <p>Document settings are discussed <a href="#document-settings-m-">here</a>.</p>
 <p>For an example of the <code>default-lang</code> document setting in action, see the
 section “A detailed example” below.</p>
-<h3 id="the-attribute" class="definition">
+<h3 id="the-lang-attribute" class="definition">
 <span class="number">3.4.2</span>The <code>lang</code> attribute
 </h3>
 <p>A <code>lang</code> attribute can be applied to a particular block or span.</p>
@@ -3289,7 +3289,7 @@ output.</p>
 <p><strong>NOTE FOR LEANPUB AUTHORS: The audio narration constructs in this section are
 a proposed addition to Markua and are not yet supported on Leanpub. This note
 (TODO) will be removed when support ships.</strong></p>
-<h3 id="the-directive" class="definition">
+<h3 id="the-pause-directive" class="definition">
 <span class="number">3.5.1</span>The <code>pause</code> directive
 </h3>
 <p>The <code>pause</code> directive inserts a pause into the narration at the point where
@@ -3319,7 +3319,7 @@ pause are the distinctions narration engines themselves draw (they are three
 of the documented tags of the model Leanpub’s implementation targets), and
 they are the distinctions an author actually reaches for when reading their
 own prose aloud.</p>
-<h3 id="the-attribute" class="definition">
+<h3 id="the-audio-attribute" class="definition">
 <span class="number">3.5.2</span>The <code>audio</code> attribute
 </h3>
 <p>An <code>audio</code> attribute can be applied to a span or block to direct how its text
@@ -3347,7 +3347,7 @@ narration model Leanpub’s implementation targets (ElevenLabs’ v3), so they a
 a portable starting point rather than an exhaustive one.</p>
 <p>In non-audio output the span renders as its plain text and the attribute has no
 visible effect.</p>
-<h3 id="the-attribute" class="definition">
+<h3 id="the-video-attribute" class="definition">
 <span class="number">3.5.3</span>The <code>video</code> attribute
 </h3>
 <p>A book can also be made into a narrated video, just as it can be made into an
@@ -3489,7 +3489,7 @@ voice applies from that point until the next restatement.</li>
 a Markua Processor should warn — the same fallback rule as an unrecognized
 language code. An uncast <code>author</code> resolves to <code>narrator</code> without a warning:
 the author simply has not chosen a distinct author voice.</p>
-<h3 id="the-attribute" class="definition">
+<h3 id="the-audio-voice-attribute" class="definition">
 <span class="number">3.5.6</span>The <code>audio-voice</code> attribute
 </h3>
 <p>An <code>audio-voice</code> attribute can be applied to a particular block or span. After
@@ -3551,8 +3551,8 @@ is platform configuration, as discussed in the voices section above.</p>
 additional narration options (narration engine, expressiveness, pauses at
 chapter or section boundaries, and so on) may honor additional <code>audio-*</code>
 settings for them, following the existing rules for custom document settings.</p>
-<h3 id="a-detailed-example" class="definition">
-<span class="number">3.5.9</span>A detailed example
+<h3 id="a-detailed-narration-example" class="definition">
+<span class="number">3.5.9</span>A detailed narration example
 </h3>
 <pre><code>{
   audio-pause-long: 4s
@@ -7149,7 +7149,7 @@ line of the file.</p>
 : This attribute ends the range started with crop-start. The default value of
 <code>crop-end</code> is to be omitted, which is equivalent to specifying the last line of
 the file.</p>
-<h4 id="default-value-of-the-attribute-in-inline-code-samples" class="definition">
+<h4 id="default-value-of-the-format-attribute-in-inline-code-samples" class="definition">
 <span class="number">7.6.1.1</span>Default Value of the <code>format</code> attribute in Inline Code Samples
 </h4>
 <p>The default value of the <code>format</code> attribute for a code resource inserted as a
@@ -18389,7 +18389,7 @@ index entries, the <code>id:</code> syntax must be used in a full attribute list
 <pre><code>The [quick sly fox]{id: quick_sly, i: &quot;Fox, Sly and Quick&quot;} jumped over the lazy
 dogs.
 </code></pre>
-<h3 id="referencing-an-with-a-crosslink" class="definition">
+<h3 id="referencing-an-id-with-a-crosslink" class="definition">
 <span class="number">11.4.2</span>Referencing an <code>id</code> With a Crosslink
 </h3>
 <p>Regardless of how you defined the id, you then link to it to create a crosslink.
@@ -18432,7 +18432,7 @@ The<span class="space"> </span>[quick<span class="space"> </span>sly<span class=
 </code></pre>
 </div>
 </div>
-<h3 id="rules-for-s-and-crosslinks" class="definition">
+<h3 id="rules-for-ids-and-crosslinks" class="definition">
 <span class="number">11.4.3</span>Rules for <code>id</code>s and Crosslinks
 </h3>
 <ul>
@@ -19519,7 +19519,7 @@ are created in Markua.</p>
 <p>So, the resource syntax is used for yet another task.</p>
 <p>The only resource location which is supported for an IFrame resource is the
 web resource location, for obvious reasons.</p>
-<h3 id="supported-attributes-for-resources" class="definition">
+<h3 id="supported-attributes-for-iframe-resources" class="definition">
 <span class="number">11.12.1</span>Supported Attributes for <code>iframe</code> Resources
 </h3>
 <p>The following are the supported attributes for IFrame resources, in addition to

@@ -3340,7 +3340,7 @@ additional narration options (narration engine, expressiveness, pauses at
 chapter or section boundaries, and so on) may honor additional `audio-*`
 settings for them, following the existing rules for custom document settings.
 
-### A detailed example
+### A detailed narration example
 
 ~~~
 {
